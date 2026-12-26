@@ -2,7 +2,8 @@
 <title>EPAL Informatics Lab</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#152944;font:16px/1.55 system-ui}main,header{max-width:980px;margin:auto;padding:20px}header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{justify-content:space-between;font-weight:bold}header b{background:#163451;padding:7px;color:#67ebcf;border-radius:9px}button,input,select{font:inherit;border:1px solid #ccd7df;border-radius:10px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#008573}button.active,.go{background:#006e61;color:white}section,article{background:white;border-radius:20px;padding:clamp(16px,4vw,36px);margin-top:20px}article{background:#132f4c;color:white}h1,h2{margin:0 0 12px;line-height:1.3}small{color:#61e0c3;font-weight:bold;letter-spacing:1px}#bits{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(3px,1vw,12px);margin:22px 0}#bits button{padding:10px 0;background:#254765;border:none;color:white;font: bold clamp(20px,4vw,34px) monospace}#bits button.on{background:#72e6c9;color:#102e47}#bits span{display:block;font:14px system-ui;margin-bottom:8px}code{font-size:1.15em;overflow-wrap:anywhere}#out{color:#79eed4}#feedback{font-weight:bold;color:#006e61}#paper{display:none}li{margin:12px 0}label{display:block;margin:10px 0}svg{width:100%;max-height:350px}td,th{padding:5px 12px;text-align:left}table{border-collapse:collapse}tr{border-bottom:1px solid #dae3ec}
-@page{size:A4;margin:18mm}@media print{body{background:white;color:black}header,main{display:none}#paper{display:block}.page{break-after:page}.page:last-child{break-after:auto}li{margin:25px 0}}
+
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px}nav a{font-size:14px;background:white;border-radius:10px;padding:12px;text-decoration:none;color:#163451;font-weight:600}nav a[aria-current]{background:#006e61;color:white}header{border-bottom:1px solid #d5dfe6}section{overflow:auto}strong{color:#006e61}td,th{padding:6px}#result{margin-top:16px}article code{color:#75efd1}progress{width:100%;accent-color:teal}input[type=number]{width:115px}button:focus-visible,a:focus-visible{outline:3px solid orange}@media(max-width:500px){main,header{padding:10px}nav{grid-template-columns:1fr 1fr}nav a{padding:9px;font-size:13px}h1{font-size:24px}table{font-size:13px}}
 </style>
 <header><div><b>01</b>　EPAL Informatics Lab</div>Β΄ ΕΠΑΛ • Πληροφορική</header>
 <main><nav></nav><div id="view"></div></main><div id="paper"></div>
@@ -20,30 +21,59 @@ v.innerHTML='<section><h1>Αρνητικοί ακέραιοι</h1><label>Από�
 $('abs').oninput=()=>{let x=+$('abs').value;$('result').innerHTML=Number.isInteger(x)&&x>0&&x<128?'<h2>Ο αριθμός −'+x+' σε 8 bit</h2>'+['Ξεκινάμε από το +'+x,'Πρόσημο και μέτρο, βάζουμε 1 αριστερά','Συμπλήρωμα ως προς 1, αντιστρέφουμε όλα τα bit του θετικού','Συμπλήρωμα ως προς 2, προσθέτουμε 1 στο προηγούμενο αποτέλεσμα'].map((s,i)=>'<p>'+s+'<br><code>'+bin([x,128+x,255-x,256-x][i])+'</code></p>').join(''):'Γράψε ακέραιο από 1 έως 127.'};$('abs').oninput()
 }
 function utf(){
-v.innerHTML='<section><h1>ASCII και UTF-8</h1>Δοκίμασε λατινικό A, ελληνικό Α και ένα emoji.<label>Κείμενο <input id="word" maxlength=32 value="AΑ🙂"></label><div id="codes"></div></section>'
-$('word').oninput=()=>{let s=$('word').value,e=new TextEncoder();$('codes').innerHTML='<p>'+e.encode(s).length+' byte σε UTF-8</p><table><tr><th>Σύμβολο</th><th>ASCII</th><th>UTF-8 (hex)</th></tr></table>';for(let c of s){let r=v.querySelector('table').insertRow(),x=c.codePointAt(0);for(let t of [c===' '?'κενό':c,x<128?x:'εκτός',[...e.encode(c)].map(hex).join(' ')])r.insertCell().textContent=t}};$('word').oninput()
+v.innerHTML='<section><h1>ASCII, Unicode και UTF-8</h1>Δοκίμασε λατινικό A, ελληνικό Α και ένα emoji.<label>Κείμενο <input id="word" maxlength=32 value="AΑ🙂"></label><div id="codes"></div></section>'
+$('word').oninput=()=>{let s=$('word').value,e=new TextEncoder();$('codes').innerHTML='<p>'+e.encode(s).length+' byte σε UTF-8</p><table><tr><th>Σύμβολο</th><th>Unicode</th><th>ASCII</th><th>UTF-8 (hex)</th></tr></table>';for(let c of s){let r=v.querySelector('table').insertRow(),x=c.codePointAt(0);for(let t of [c===' '?'κενό':c,'U+'+hex(x).padStart(4,'0'),x<128?x:'εκτός',[...e.encode(c)].map(hex).join(' ')])r.insertCell().textContent=t}};$('word').oninput()
 }
 function huff(){
 v.innerHTML='<section><h1>Δέντρο Huffman</h1>Σε κάθε βήμα ενώνουμε τους δύο κόμβους με τη μικρότερη συχνότητα.<label>Λέξη με έως 6 διαφορετικά γράμματα <input id="h" maxlength=30 value="ΜΑΜΑΜΙΑ"></label><div id="tree"></div></section>'
 $('h').oninput=()=>{let s=$('h').value.toUpperCase(),a=[...new Set(s)].map(c=>({c,f:s.split(c).length-1})),k=a.length
 if(!/^[A-ZΑ-ΩΆΈΉΊΌΎΏ]+$/u.test(s)||k<2||k>6){$('tree').textContent='Χρησιμοποίησε 2 έως 6 διαφορετικά ελληνικά ή λατινικά γράμματα χωρίς κενά.';return}
-while(a.length>1){a.sort((x,y)=>x.f-y.f);let [l,r]=a.splice(0,2);a.push({l,r,f:l.f+r.f})}
+let steps=[],name=t=>t.c||'('+name(t.l)+name(t.r)+')';while(a.length>1){a.sort((x,y)=>x.f-y.f);let [l,r]=a.splice(0,2);steps.push(name(l)+" με "+l.f+" + "+name(r)+" με "+r.f+" → "+(l.f+r.f));a.push({l,r,f:l.f+r.f})}
 let i=0,svg='',codes={},height=0
 function draw(t,d,p){let y=24+d*70,x;height=Math.max(height,y+26)
 if(t.c){x=40+80*i++;codes[t.c]=p}else{let xs=[draw(t.l,d+1,p+'0'),draw(t.r,d+1,p+'1')];x=(xs[0]+xs[1])/2;xs.forEach((z,j)=>svg+='<path stroke="#819bad" d="M'+x+' '+y+' L'+z+' '+(y+70)+'"/><text x="'+((x+z)/2+(j?10:-10))+'" y="'+(y+38)+'">'+j+'</text>')}
 svg+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="#b9f4e3"/><text x="'+x+'" y="'+(y+5)+'">'+(t.c||'')+t.f+'</text>';return x}
 draw(a[0],0,'');let stream=[...s].map(c=>codes[c]).join('')
-$('tree').innerHTML='<svg text-anchor="middle" viewBox="0 0 '+80*k+' '+height+'">'+svg+'</svg><p>'+Object.entries(codes).map(([c,b])=>c+' = '+b).join('　')+'</p><code>'+stream+'</code><p>'+stream.length+' bit αντί για '+s.length*Math.ceil(Math.log2(k))+' με σταθερό μήκος για το ίδιο αλφάβητο. Δεν υπολογίζεται η αποθήκευση του δέντρου.</p>'};$('h').oninput()
+$('tree').innerHTML='<ol><li>'+steps.join('</li><li>')+'</li></ol>Αριστερά γράφουμε 0 και δεξιά 1.<svg text-anchor="middle" viewBox="0 0 '+80*k+' '+height+'">'+svg+'</svg><p>'+Object.entries(codes).map(([c,b])=>c+' = '+b).join('　')+'</p><code>'+stream+'</code><p>'+stream.length+' bit αντί για '+s.length*Math.ceil(Math.log2(k))+' με σταθερό μήκος για το ίδιο αλφάβητο. Δεν υπολογίζεται η αποθήκευση του δέντρου.</p>'};$('h').oninput()
 }
-function questions(i){let x=8+i%6;return [60+i%6,32+i%28].map(t=>[t+'₁₀ σε δυαδικό',bin(t)]).concat([80+i%60,150+i%90].map(t=>[bin(t)+'₂ σε δεκαδικό',String(t)]),[10+i%6,160+i%80].map(t=>[hex(t)+'₁₆ σε δυαδικό',bin(t)]),['πρόσημο και μέτρο','συμπλήρωμα ως προς 1','συμπλήρωμα ως προς 2'].map((s,j)=>['−'+x+' με '+s,bin([128+x,255-x,256-x][j])]))}
+function lab(title,fields,render){
+ v.innerHTML='<section><h1>'+title+'</h1>'+fields+'<div id="result" aria-live="polite"></div></section>'
+ const update=()=>{$('result').innerHTML=render(...Array.from(v.querySelectorAll('input'),e=>e.value))}
+ v.querySelectorAll('input').forEach(e=>e.oninput=update);update()
+}
+function divisions(x){
+ let rows='',answer='',p=+x
+ do{let d=Math.floor(p/2);rows+='<tr><td>'+p+' ÷ 2</td><td>'+d+'</td><td><strong>'+p%2+'</strong></td></tr>';answer=p%2+answer;p=d}while(p)
+ return '<table><tr><th>Διαίρεση</th><th>Πηλίκο</th><th>Υπόλοιπο</th></tr>'+rows+'</table><p>Διάβασε τα υπόλοιπα από κάτω προς τα πάνω και συμπλήρωσε μηδενικά αριστερά μέχρι τα 8 bit.</p><h2>'+x+'₁₀ = '+answer.padStart(8,'0')+'₂</h2>'
+}
+function decimal(){lab('Διαδοχικές διαιρέσεις με το 2','<label>Δεκαδικός από 0 έως 255 <input type=number min=0 max=255 value=29></label>',x=>/^\d+$/.test(x)&&+x<=255?divisions(x):'Δώσε ακέραιο από 0 έως 255.')}
+function hexadecimal(){lab('Κάθε ψηφίο γίνεται 4 bit','<label>Δύο δεκαεξαδικά ψηφία <input maxlength=2 size=4 value="A7"></label>Α έως F αντιστοιχούν στις τιμές 10 έως 15. Χρησιμοποίησε λατινικά γράμματα.',x=>{
+ if(!/^[a-f0-9]{2}$/i.test(x))return 'Δοκίμασε π.χ. 2F.'
+ return [...x.toUpperCase()].map(c=>'<p><code>'+c+'₁₆ = '+parseInt(c,16)+'₁₀ = '+bin(parseInt(c,16)).slice(-4)+'₂</code></p>').join('')+'<h2>'+x.toUpperCase()+'₁₆ = '+bin(parseInt(x,16))+'₂</h2>'
+})}
+function overflow(){lab('Υπερχείλιση σε 8 bit','Πρόσθεση με συμπλήρωμα ως προς 2. Κάθε αριθμός πρέπει να ανήκει στο διάστημα [−128, 127].<label>Πρώτος <input type=number value=100></label><label>Δεύτερος <input type=number value=50></label>',(x,y)=>{
+ if(![x,y].every(t=>/^-?\d+$/.test(t)&&+t>=-128&&+t<=127))return 'Έλεγξε τα όρια και των δύο ακεραίων.'
+ let z=+x + +y,r=((z+128)&255)-128
+ return '<code>'+bin(x&255)+' + '+bin(y&255)+' = '+bin(z&255)+'</code><p>Μαθηματικό άθροισμα <b>'+z+'</b> • Τιμή των 8 bit <b>'+r+'</b></p><h2>'+(z===r?'Χωρίς υπερχείλιση':'Υπερχείλιση')+'</h2>'+(z===r?'Το άθροισμα χωράει σε 8 bit.':'Το άθροισμα είναι εκτός ορίων. Οι προσθετέοι έχουν ίδιο πρόσημο και το αποτέλεσμα των 8 bit αντίθετο.')+'<p>Δοκίμασε 127 + 1 και μετά −1 + 1.</p>'
+})}
 function quiz(){
-let [q,a]=questions(Math.floor(Math.random()*90))[Math.floor(Math.random()*9)]
-v.innerHTML='<section><h1>Εξάσκηση</h1><p id="points"></p><h2>'+q+'</h2>Για δυαδικές απαντήσεις γράψε 8 bit.<form class="row"><input aria-label="Απάντηση" required pattern=".*[^ ].*"><button class="go">Έλεγχος</button></form><p id="feedback" role="status"></p><button onclick="quiz()">Επόμενη άσκηση</button></section>'
-let show=()=>$('points').textContent='Σωστές απαντήσεις '+score+' / '+total;show()
-v.querySelector('form').onsubmit=e=>{e.preventDefault();let f=e.target;if(f[0].disabled)return;let ok=f[0].value.trim()===a;total++;score+=+ok;show();$('feedback').textContent=ok?'Σωστά!':'Η σωστή απάντηση είναι '+a;f[0].disabled=f[1].disabled=true}
+ let i=0,points=0,rand=m=>Math.floor(Math.random()*m),x=rand(256),y=rand(256),z=rand(256),m=1+rand(127),p=100+rand(28),q=rand(50)
+ let items=[[bin(x)+'₂ σε δεκαδικό',String(x)], [y+'₁₀ σε 8 bit',bin(y)],[hex(z)+'₁₆ σε 8 bit',bin(z)],['−'+m+' με πρόσημο και μέτρο σε 8 bit',bin(128+m)],['−'+m+' σε συμπλήρωμα ως προς 1 σε 8 bit',bin(255-m)],['−'+m+' σε συμπλήρωμα ως προς 2 σε 8 bit',bin(256-m)],[p+' + '+q+' σε 8 bit με συμπλήρωμα ως προς 2. Υπερχείλιση (ναι ή όχι);',p+q>127?'ναι':'όχι'],['Πόσα byte καταλαμβάνει το ελληνικό Α σε UTF-8;','2'],['Πόσα bit έχει ένας κωδικός Huffman που ακολουθεί τρεις ακμές;','3'],['Στο Huffman ποιες δύο συχνότητες ενώνουμε πρώτα από 7, 2, 5, 1; Γράψε το άθροισμά τους.','3']]
+ function step(){
+ if(i===items.length){v.innerHTML='<section><h1>Αποτέλεσμα '+points+' / 10</h1>Η βαθμολογία μένει μόνο σε αυτή τη σελίδα.<p><button class="go" onclick="quiz()">Νέα προσπάθεια</button></p></section>';return}
+ let [question,answer]=items[i]
+ v.innerHTML='<section>Ερώτηση '+(i+1)+' από 10 • Σωστές '+points+'<progress max=10 value='+i+'></progress><h2>'+question+'</h2><form class="row"><input aria-label="Απάντηση" required autocomplete=off><button class="go">Έλεγχος</button></form><p id="feedback" role="status"></p><button hidden id="next">'+(i===9?'Αποτέλεσμα':'Επόμενη ερώτηση')+'</button></section>'
+ let form=v.querySelector('form')
+ form.onsubmit=e=>{e.preventDefault();let clean=t=>t.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(form[0].disabled||!clean(form[0].value))return;let ok=clean(form[0].value)===clean(answer);points+=+ok;form[0].disabled=form[1].disabled=true;$('feedback').textContent=ok?'Σωστά!':'Σωστή απάντηση: '+answer;$('next').hidden=false;$('next').focus()}
+ $('next').onclick=()=>{i++;step()}
+ }
+ step()
 }
-function exams(){
-v.innerHTML='<section><h1>Διαγωνίσματα</h1>Κάθε μαθητής παίρνει 9 ερωτήματα σε μία σελίδα Α4.<label>Μαθητές <input id="count" type=number min=1 max=60 value=21></label><div class="row"><button class="go" onclick="sheets(false)">Εκτύπωση θεμάτων</button><button onclick="sheets(true)">Εκτύπωση λύσεων</button></div><p>Κράτησε το ίδιο πλήθος μαθητών και στις δύο εκτυπώσεις. Μπορείς να επιλέξεις αποθήκευση ως PDF.</p></section>'}
-function sheets(key){let m=$('count');if(!m.value||!m.reportValidity())return;$('paper').innerHTML=Array.from({length:+m.value},(_,i)=>'<div class="page"><h2>Βασικά Θέματα Πληροφορικής • Β΄ ΕΠΑΛ</h2>'+(key?'Λύσεις':'Ονοματεπώνυμο __________________________________')+'　Κωδικός '+(i+1)+'<p>Γράψε κάθε δυαδική απάντηση σε 8 bit. Κάθε ερώτημα δίνει μία μονάδα.</p><ol>'+questions(i).map(([q,a])=>'<li>'+q+'　'+(key?'<code>'+a+'</code>':'________________')+'</li>').join('')+'</ol></div>').join('');window.print()}
-;['Αριθμητικά συστήματα','Ακέραιοι','ASCII / UTF-8','Huffman','Ασκήσεις','Διαγωνίσματα'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{document.querySelectorAll('nav button').forEach(t=>t.classList.toggle('active',t===b));[bits,neg,utf,huff,quiz,exams][i]()};document.querySelector('nav').append(b);if(!i)b.click()})
+const modules=[['binary','Δυαδικό → 10',bits],['decimal','Δεκαδικό → 2',decimal],['hex','Δεκαεξαδικό → 2',hexadecimal],['signed','Αρνητικοί',neg],['overflow','Υπερχείλιση',overflow],['unicode','ASCII / Unicode',utf],['huffman','Huffman',huff],['quiz','Αυτοαξιολόγηση',quiz]]
+function route(){
+ let active=modules.find(a=>a[0]===location.hash.slice(1))||modules[0]
+ document.querySelector('nav').innerHTML=modules.map((a,i)=>'<a href="#'+a[0]+'" '+(a===active?'aria-current="page"':'')+'>'+(i+1)+'. '+a[1]+'</a>').join('')
+ document.title=active[1]+' | EPAL Informatics Lab';active[2]()
+}
+window.onhashchange=route;route()
 </script></html>
